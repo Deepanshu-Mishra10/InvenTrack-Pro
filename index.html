@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InvenTrack Pro | Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-slate-50 text-slate-900 font-['Plus_Jakarta_Sans']">
+
+    <div class="flex h-screen overflow-hidden relative">
+        
+        <!-- SIDEBAR -->
+        <aside id="sidebar" class="sidebar bg-slate-900 text-white flex flex-col transition-all duration-300">
+            <div class="p-6 text-2xl font-bold border-b border-slate-800 flex justify-between items-center">
+                <span><i class="fas fa-cube text-blue-500 mr-2"></i>InvenTrack</span>
+                <button onclick="toggleSidebar()" class="md:hidden text-slate-400 hover:text-white">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <nav class="flex-1 p-4 space-y-2 mt-4">
+                <button onclick="switchView('inventory')" id="nav-inventory" class="nav-link active w-full">
+                    <i class="fas fa-boxes-stacked mr-3"></i>Inventory
+                </button>
+                <button onclick="switchView('suppliers')" id="nav-suppliers" class="nav-link w-full">
+                    <i class="fas fa-truck-ramp-box mr-3"></i>Suppliers
+                </button>
+                <button onclick="switchView('settings')" id="nav-settings" class="nav-link w-full">
+                    <i class="fas fa-gear mr-3"></i>Settings
+                </button>
+            </nav>
+        </aside>
+
+        <!-- MAIN CONTENT AREA -->
+        <main id="mainContent" class="flex-1 flex flex-col min-w-0 transition-all duration-300 overflow-y-auto">
+            
+            <!-- HEADER -->
+            <header class="bg-white border-b p-4 flex justify-between items-center sticky top-0 z-10 shadow-sm">
+                <div class="flex items-center gap-4">
+                    <button onclick="toggleSidebar()" class="p-2 px-3 rounded-xl border border-slate-200 hover:bg-slate-50">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1 id="viewTitle" class="text-xl font-bold text-slate-800 uppercase tracking-tight">Inventory</h1>
+                </div>
+                <div id="headerActions">
+                    <button onclick="toggleModal(true)" class="bg-blue-600 text-white px-5 py-2.5 rounded-xl hover:bg-blue-700 text-sm font-bold shadow-lg shadow-blue-200 transition">
+                        <i class="fas fa-plus mr-2"></i>New Item
+                    </button>
+                </div>
+            </header>
+
+            <!-- VIEW: INVENTORY -->
+            <div id="view-inventory" class="view-content p-4 md:p-8 space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 border-l-4 border-l-blue-500">
+                        <p class="text-slate-400 text-xs font-bold uppercase">Total Stock</p>
+                        <h2 id="totalItems" class="text-3xl font-bold mt-2">0</h2>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 border-l-4 border-l-green-500">
+                        <p class="text-slate-400 text-xs font-bold uppercase">Value</p>
+                        <h2 id="totalValue" class="text-3xl font-bold text-green-600 mt-2">$0</h2>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 border-l-4 border-l-orange-500">
+                        <p class="text-slate-400 text-xs font-bold uppercase">Low Stock</p>
+                        <h2 id="lowStock" class="text-3xl font-bold text-orange-500 mt-2">0</h2>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl border overflow-hidden">
+                    <table class="w-full text-left">
+                        <thead class="bg-slate-50 border-b text-[10px] uppercase font-bold text-slate-500">
+                            <tr>
+                                <th class="p-4">Product Details</th>
+                                <th class="p-4">Price</th>
+                                <th class="p-4">Quantity Control</th>
+                                <th class="p-4 text-center">Manage</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventoryBody" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- VIEW: SUPPLIERS -->
+            <div id="view-suppliers" class="view-content hidden p-4 md:p-8">
+                <div class="bg-white rounded-2xl border overflow-hidden">
+                    <table class="w-full text-left">
+                        <thead class="bg-slate-50 border-b text-[10px] uppercase font-bold text-slate-500">
+                            <tr>
+                                <th class="p-4">Supplier Name</th>
+                                <th class="p-4">Contact</th>
+                                <th class="p-4">Status</th>
+                                <th class="p-4">Lead Time</th>
+                            </tr>
+                        </thead>
+                        <tbody id="supplierBody" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- VIEW: SETTINGS -->
+            <div id="view-settings" class="view-content hidden p-4 md:p-8">
+                <div class="max-w-2xl bg-white rounded-2xl border p-8 space-y-8">
+                    <div>
+                        <h3 class="text-lg font-bold">General Settings</h3>
+                        <p class="text-sm text-slate-500">Manage your application preferences.</p>
+                    </div>
+                    <div class="flex items-center justify-between p-4 bg-slate-50 rounded-xl">
+                        <div>
+                            <p class="font-bold">Email Notifications</p>
+                            <p class="text-xs text-slate-500">Send alerts when stock is low.</p>
+                        </div>
+                        <input type="checkbox" checked class="w-5 h-5 accent-blue-600">
+                    </div>
+                    <div class="flex items-center justify-between p-4 bg-slate-50 rounded-xl">
+                        <div>
+                            <p class="font-bold">Automatic Backups</p>
+                            <p class="text-xs text-slate-500">Backup inventory data daily.</p>
+                        </div>
+                        <input type="checkbox" class="w-5 h-5 accent-blue-600">
+                    </div>
+                    <button class="bg-slate-900 text-white w-full py-3 rounded-xl font-bold hover:bg-black transition">Save Configuration</button>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- MODAL (Add Product) -->
+    <div id="modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-3xl w-full max-w-md shadow-2xl p-8">
+            <h3 class="text-xl font-bold mb-6">New Inventory Product</h3>
+            <div class="space-y-4">
+                <input type="text" id="pName" placeholder="Product Name" class="w-full border p-3 rounded-xl outline-none focus:ring-2 focus:ring-blue-500">
+                <div class="grid grid-cols-2 gap-4">
+                    <input type="number" id="pPrice" placeholder="Price ($)" class="w-full border p-3 rounded-xl outline-none focus:ring-2 focus:ring-blue-500">
+                    <input type="number" id="pStock" placeholder="Initial Stock" class="w-full border p-3 rounded-xl outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="flex gap-4 pt-4">
+                    <button onclick="toggleModal(false)" class="flex-1 font-bold text-slate-400">Cancel</button>
+                    <button onclick="saveProduct()" class="flex-1 bg-blue-600 text-white py-3 rounded-xl font-bold shadow-lg shadow-blue-200">Save Product</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
